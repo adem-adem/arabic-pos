@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>نظام إدارة المبيعات والمخازن ونقاط البيع — Arabic POS Pro</title>
+  <link rel="stylesheet" href="css/variables.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/print.css"/>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الشريط العلوي (القائمة) -->
+    <div class="top-menubar">
+      <div class="brand-mini">
+        <svg viewBox="0 0 128 128"><rect width="128" height="128" rx="26" fill="#1e40af"/><rect x="24" y="28" width="80" height="48" rx="8" fill="#fff"/><rect x="34" y="38" width="36" height="8" rx="4" fill="#1e40af"/><rect x="22" y="86" width="84" height="18" rx="6" fill="#60a5fa"/></svg>
+        <span>نظام إدارة المبيعات والمخازن ونقاط البيع — الإصدار الاحترافي</span>
+      </div>
+      <div class="menu-actions">
+        <button class="menu-link" onclick="App.navigate('dashboard')">الرئيسية</button>
+        <button class="menu-link" onclick="App.navigate('pos')">نقطة البيع</button>
+        <button class="menu-link" onclick="App.navigate('reports')">التقارير</button>
+        <button class="menu-link" onclick="Settings.backup()">نسخ احتياطي</button>
+        <button class="menu-link" onclick="App.toggleTheme()">🌗 المظهر</button>
+        <button class="menu-link" onclick="App.lockScreen()">🔒 قفل</button>
+      </div>
+    </div>
+
+    <!-- شريط الأيقونات الرئيسي (Ribbon Toolbar مستوحى من الصورة المرجعية) -->
+    <nav class="ribbon-bar" aria-label="التنقل الرئيسي">
+      <button class="ribbon-btn active" data-view="dashboard"><span class="rb-icon"><img src="icons/dashboard.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="pos"><span class="rb-icon"><img src="icons/pos.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="products"><span class="rb-icon"><img src="icons/products.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="customers"><span class="rb-icon"><img src="icons/customers_debts.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="sales"><span class="rb-icon"><img src="icons/sales.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="purchases"><span class="rb-icon"><img src="icons/purchases.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="inventory"><span class="rb-icon"><img src="icons/inventory.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="finance"><span class="rb-icon"><img src="icons/expenses.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="reports"><span class="rb-icon"><img src="icons/reports.png" alt="" width="60" height="60" /></span><span></span></button>
+      <button class="ribbon-btn" data-view="settings"><span class="rb-icon"><img src="icons/settings.png" alt="" width="60" height="60" /></span><span></span></button>
+      <div class="ribbon-spacer"></div>
+      <button class="ribbon-btn danger-btn" onclick="API.quit()"><span class="rb-icon"><img src="icons/exit.png" alt="" width="60" height="60" /></span><span></span></button>
+    </nav>
+
+    <!-- منطقة العمل الوسطى -->
+    <div class="workspace-row">
+      <!-- شريط الوصول السريع الجانبي -->
+      <aside class="side-rail" aria-label="وصول سريع">
+        <button class="rail-btn active" data-view="dashboard" title="التقويم ولوحة التحكم"><img src="icons/dashboard.png" alt="" width="40" height="40" /></button>
+        <button class="rail-btn" data-view="pos" title="نقطة البيع السريعة"><img src="icons/pos.png" alt="" width="40" height="40" /></button>
+        <button class="rail-btn" data-view="products" title="المنتجات"><img src="icons/products.png" alt="" width="40" height="40" /></button>
+        <button class="rail-btn" data-view="reports" title="التقارير"><img src="icons/reports.png" alt="" width="40" height="40" /></button>
+        <button class="rail-btn" data-view="inventory" title="تنبيهات المخزون"><img src="icons/dinventory.png" alt="" width="40" height="40" /></button>
+        <div class="rail-spacer"></div>
+        <button class="rail-btn" onclick="App.toggleTheme()" title="الوضع الفاتح / الداكن"><img src="icons/toggleTheme.png" alt="" width="40" height="40" /></button>
+        <button class="rail-btn" data-view="settings" title="الإعدادات"><img src="icons/settings.png" alt="" width="40" height="40" /></button>
+      </aside>
+
+      <!-- المحتوى الرئيسي -->
+      <main class="main-content">
+
+        <!-- 1. لوحة التحكم الرئيسية -->
+        <section id="view-dashboard" class="view active">
+          <div class="page-header">
+            <div>
+              <h2>لوحة التحكم الرئيسية</h2>
+              <div class="subtitle" id="dash-today-label">—</div>
+            </div>
+            <div class="header-controls">
+              <div class="period-pills">
+                <button class="period-pill" data-period="today" onclick="App.setDashPeriod('today')">اليوم</button>
+                <button class="period-pill active" data-period="week" onclick="App.setDashPeriod('week')">أسبوع</button>
+                <button class="period-pill" data-period="month" onclick="App.setDashPeriod('month')">شهر</button>
+              </div>
+              <button class="btn btn-warning btn-sm" onclick="App.loadDashboard()">🔄 تحديث</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card green">
+              <div class="kpi-top">💵 إجمالي المبيعات</div>
+              <div class="kpi-value" id="kpi-total-sales">0.00 د.ج</div>
+              <div class="kpi-foot" id="kpi-today-sales">اليوم: 0.00 د.ج</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">📦 المنتجات</div>
+              <div class="kpi-value" id="kpi-products">0</div>
+              <div class="kpi-foot" id="kpi-stock-value">قيمة المخزون: 0.00 د.ج</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-top">⚖️ سجل الديون</div>
+              <div class="kpi-value" id="kpi-debt">0.00 د.ج</div>
+              <div class="kpi-foot" id="kpi-debt-count">0 عملاء مدينين</div>
+            </div>
+            <div class="kpi-card cyan">
+              <div class="kpi-top">⚠️ المخزون المنخفض</div>
+              <div class="kpi-value" id="kpi-low-stock">OK</div>
+              <div class="kpi-foot ok" id="kpi-low-stock-foot">المخزون سليم</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-top">⏰ تاريخ الصلاحية</div>
+              <div class="kpi-value" id="kpi-expiry">OK</div>
+              <div class="kpi-foot ok" id="kpi-expiry-foot">لا توجد تواريخ قريبة</div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-top">💸 إجمالي المصروفات</div>
+              <div class="kpi-value" id="kpi-expenses">0.00 د.ج</div>
+              <div class="kpi-foot" id="kpi-net-profit">صافي الربح: 0.00 د.ج</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="panel-card">
+              <div class="panel-head">
+                <span>🗓️ التقويم</span>
+                <div class="flex-gap">
+                  <button class="btn btn-outline btn-sm" onclick="App.shiftCalendar(-1)">◀</button>
+                  <span id="cal-month-label" style="font-size:12.5px"></span>
+                  <button class="btn btn-outline btn-sm" onclick="App.shiftCalendar(1)">▶</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="cal-grid" id="calendar-grid"></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <div class="chart-tabs">
+                  <button class="chart-tab active" data-chart="sales" onclick="App.setChartTab('sales')">المبيعات (آخر الأيام)</button>
+                  <button class="chart-tab" data-chart="stock" onclick="App.setChartTab('stock')">قيمة المخزون (أعلى 5)</button>
+                  <button class="chart-tab" data-chart="profit" onclick="App.setChartTab('profit')">الأرباح والمصروفات</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="chart-box"><canvas id="dash-chart-main"></canvas></div>
+                <div class="chart-box" style="height:170px;margin-top:8px"><canvas id="dash-chart-secondary"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-tables">
+            <div class="panel-card">
+              <div class="panel-head"><span>🧾 آخر عمليات البيع</span><button class="btn btn-outline btn-sm" onclick="App.navigate('sales')">عرض الكل</button></div>
+              <div class="table-wrap" style="border:none;border-radius:0">
+                <table class="data-table"><thead><tr><th>الفاتورة</th><th>العميل</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead><tbody id="dash-recent-sales"></tbody></table>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><span>⚠️ المنتجات منخفضة المخزون</span><button class="btn btn-outline btn-sm" onclick="App.navigate('inventory')">إدارة المخزون</button></div>
+              <div class="table-wrap" style="border:none;border-radius:0">
+                <table class="data-table"><thead><tr><th>المنتج</th><th class="num">المتوفر</th><th class="num">الحد الأدنى</th><th>الحالة</th></tr></thead><tbody id="dash-low-stock"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. شاشة نقطة البيع (POS) -->
+        <section id="view-pos" class="view">
+          <div class="pos-layout">
+            <div class="pos-catalog">
+              <div class="pos-search-bar">
+                <input class="form-control" id="pos-search" placeholder="ابحث باسم المنتج أو امسح الباركود واضغط Enter..." oninput="POS.renderCatalog(this.value)" onkeydown="POS.handleBarcodeEnter(event)" autofocus/>
+                <button class="btn btn-outline" onclick="POS.openHeldModal()">⏸ المعلقة (<span id="pos-held-badge">0</span>)</button>
+              </div>
+              <div class="pos-products-grid" id="pos-products-grid"></div>
+            </div>
+            <div class="pos-cart">
+              <div class="pos-cart-head">
+                <span>🛒 سلة المشتريات</span>
+                <button class="btn btn-danger btn-sm" onclick="POS.clearCart()">تفريغ</button>
+              </div>
+              <div style="padding:8px 10px;border-bottom:1px solid var(--border-soft)">
+                <select class="form-control" id="pos-customer"></select>
+              </div>
+              <div class="pos-cart-items" id="pos-cart-items"></div>
+              <div class="pos-cart-footer">
+                <div class="pos-line"><span>المجموع الفرعي:</span><span id="pos-subtotal">0.00 د.ج</span></div>
+                <div class="pos-line" style="align-items:center">
+                  <span>الخصم:</span>
+                  <input type="number" id="pos-discount" class="form-control" style="width:110px;padding:4px 8px" value="0" min="0" oninput="POS.renderCart()"/>
+                </div>
+                <div class="pos-line"><span>الضريبة:</span><span id="pos-tax">0.00 د.ج</span></div>
+                <div class="pos-total-box"><span>الإجمالي النهائي</span><span id="pos-total">0.00 د.ج</span></div>
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+                  <button class="btn btn-warning" onclick="POS.holdCurrent()">⏸ تعليق</button>
+                  <button class="btn btn-success btn-lg" onclick="POS.openCheckout()">💳 إتمام الدفع</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. إدارة المنتجات -->
+        <section id="view-products" class="view">
+          <div class="page-header">
+            <div><h2>📦 إدارة المنتجات</h2><div class="subtitle">إضافة، تعديل، باركود، صور، واستيراد/تصدير CSV</div></div>
+            <div class="header-controls">
+              <button class="btn btn-outline btn-sm" onclick="Products.addCategoryPrompt()">+ تصنيف</button>
+              <button class="btn btn-outline btn-sm" onclick="Products.importCSV()">📥 استيراد CSV</button>
+              <button class="btn btn-outline btn-sm" onclick="Products.exportCSV()">📤 تصدير CSV</button>
+              <button class="btn btn-primary" onclick="Products.openForm()">+ منتج جديد</button>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <div class="search-input-wrap"><span class="si-icon">🔍</span><input class="form-control" placeholder="بحث بالاسم أو الباركود أو SKU..." oninput="Products.render(this.value)"/></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>صورة</th><th>المنتج</th><th>الباركود</th><th>التصنيف</th><th class="num">سعر الشراء</th><th class="num">سعر البيع</th><th class="num">الكمية</th><th>الصلاحية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. سجل المبيعات والفواتير -->
+        <section id="view-sales" class="view">
+          <div class="page-header">
+            <div><h2>🧾 سجل المبيعات والفواتير</h2><div class="subtitle">إعادة طباعة الفواتير (80mm / A4) أو إلغاء العمليات وفق الصلاحيات</div></div>
+          </div>
+          <div class="table-toolbar">
+            <div class="search-input-wrap"><span class="si-icon">🔍</span><input class="form-control" placeholder="بحث برقم الفاتورة أو اسم العميل..." oninput="POS.loadSalesHistory(this.value)"/></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>طريقة الدفع</th><th class="num">الإجمالي</th><th class="num">المتبقي ديناً</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="sales-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. إدارة المخزون -->
+        <section id="view-inventory" class="view">
+          <div class="page-header">
+            <div><h2>📋 إدارة المخزون والمستودعات</h2><div class="subtitle">سجل حركة كل منتج، التسويات، التالف، التنبيهات، وقيمة الجرد</div></div>
+            <div class="header-controls">
+              <button class="btn btn-primary" onclick="Inventory.openAdjustModal()">+ حركة / تسوية مخزون</button>
+            </div>
+          </div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-tab="movements" onclick="Inventory.switchTab('movements')">سجل الحركات</button>
+            <button class="sub-tab" data-tab="alerts" onclick="Inventory.switchTab('alerts')">تنبيهات النقص والصلاحية</button>
+            <button class="sub-tab" data-tab="valuation" onclick="Inventory.switchTab('valuation')">الجرد وقيمة المخزون</button>
+            <button class="sub-tab" data-tab="warehouses" onclick="Inventory.switchTab('warehouses')">المستودعات</button>
+          </div>
+          <div id="inventory-content"></div>
+        </section>
+
+        <!-- 6. المشتريات والموردون -->
+        <section id="view-purchases" class="view">
+          <div class="page-header">
+            <div><h2>🚚 المشتريات والموردون</h2><div class="subtitle">تسجيل فواتير الشراء مع تحديث المخزون تلقائياً ومتابعة ديون الموردين</div></div>
+            <div class="header-controls">
+              <button class="btn btn-outline" onclick="Purchases.openSupplierForm()">+ مورد جديد</button>
+              <button class="btn btn-primary" onclick="Purchases.openPurchaseModal()">+ فاتورة شراء</button>
+            </div>
+          </div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-tab="invoices" onclick="Purchases.switchTab('invoices')">فواتير الشراء</button>
+            <button class="sub-tab" data-tab="suppliers" onclick="Purchases.switchTab('suppliers')">الموردون والديون</button>
+          </div>
+          <div id="purchases-content"></div>
+        </section>
+
+        <!-- 7. العملاء والديون -->
+        <section id="view-customers" class="view">
+          <div class="page-header">
+            <div><h2>👥 العملاء وسجل الديون</h2><div class="subtitle">متابعة المبيعات الآجلة، تسديد الديون، وطباعة كشف الحساب</div></div>
+            <div class="header-controls">
+              <button class="btn btn-primary" onclick="Customers.openForm()">+ عميل جديد</button>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <div class="search-input-wrap"><span class="si-icon">🔍</span><input class="form-control" placeholder="بحث باسم العميل أو الهاتف..." oninput="Customers.render(this.value)"/></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>اسم العميل</th><th>الهاتف</th><th>العنوان</th><th class="num">الرصيد المستحق</th><th>إجراءات</th></tr></thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. المصروفات والأرباح -->
+        <section id="view-finance" class="view">
+          <div class="page-header">
+            <div><h2>💼 المصروفات والإيرادات والأرباح</h2><div class="subtitle">حساب مجمل الربح بعد خصم التكلفة (COGS) وصافي الربح بعد المصروفات</div></div>
+            <div class="header-controls">
+              <button class="btn btn-success" onclick="Finance.openRevenueModal()">+ إيراد إضافي</button>
+              <button class="btn btn-danger" onclick="Finance.openExpenseModal()">+ تسجيل مصروف</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="kpi-card"><div class="kpi-top">إجمالي المبيعات</div><div class="kpi-value" id="fin-sales">0.00</div></div>
+            <div class="kpi-card green"><div class="kpi-top">مجمل الربح (بعد التكلفة)</div><div class="kpi-value" id="fin-gross">0.00</div></div>
+            <div class="kpi-card red"><div class="kpi-top">إجمالي المصروفات</div><div class="kpi-value" id="fin-expenses">0.00</div></div>
+            <div class="kpi-card cyan"><div class="kpi-top">صافي الربح الفعلي</div><div class="kpi-value" id="fin-net">0.00</div></div>
+          </div>
+          <div class="dashboard-tables">
+            <div class="panel-card">
+              <div class="panel-head"><span>💸 سجل المصروفات</span></div>
+              <div class="table-wrap" style="border:none"><table class="data-table"><thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th class="num">المبلغ</th></tr></thead><tbody id="expenses-tbody"></tbody></table></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><span>💰 الإيرادات الإضافية</span></div>
+              <div class="table-wrap" style="border:none"><table class="data-table"><thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th class="num">المبلغ</th></tr></thead><tbody id="revenues-tbody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. مركز التقارير -->
+        <section id="view-reports" class="view">
+          <div class="page-header">
+            <div><h2>📊 مركز التقارير والإحصائيات</h2><div class="subtitle">تصفية حسب الفترة الزمنية وتصدير PDF / CSV</div></div>
+            <div class="header-controls">
+              <button class="btn btn-outline btn-sm" onclick="Reports.exportCSV()">📤 تصدير CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="Reports.exportPDF()">🖨 طباعة / PDF</button>
+            </div>
+          </div>
+          <div class="panel-card" style="margin-bottom:14px">
+            <div class="panel-body">
+              <div class="form-grid cols-3" style="align-items:end">
+                <div class="form-group"><label>نوع التقرير</label>
+                  <select class="form-control" id="rep-type" onchange="Reports.generate()">
+                    <option value="sales">تقرير المبيعات التفصيلي</option>
+                    <option value="profit">تقرير الأرباح والخسائر (COGS)</option>
+                    <option value="top_products">المنتجات الأكثر مبيعاً</option>
+                    <option value="payments">تقرير طرق الدفع</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>من تاريخ</label><input class="form-control" type="date" id="rep-from" onchange="Reports.generate()"/></div>
+                <div class="form-group"><label>إلى تاريخ</label><input class="form-control" type="date" id="rep-to" onchange="Reports.generate()"/></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-card" id="report-output"></div>
+        </section>
+
+        <!-- 10. الإعدادات والنسخ الاحتياطي والأمان -->
+        <section id="view-settings" class="view">
+          <div class="page-header">
+            <div><h2>⚙️ الإعدادات والنسخ الاحتياطي والأمان</h2><div class="subtitle">بيانات المتجر، العملة (افتراضياً DZD)، الطباعة، المستخدمون وسجل العمليات</div></div>
+            <div class="header-controls">
+              <button class="btn btn-outline" onclick="Settings.backup()">💾 نسخ احتياطي</button>
+              <button class="btn btn-warning" onclick="Settings.restore()">♻️ استعادة نسخة</button>
+              <button class="btn btn-danger" onclick="Settings.openResetModal()">🗑️ تصفير البرنامج</button>
+              <button class="btn btn-primary" onclick="Settings.save()">حفظ الإعدادات</button>
+            </div>
+          </div>
+          <div class="panel-card" style="margin-bottom:14px">
+            <div class="panel-head"><span>🔑 حالة الترخيص والتفعيل</span><button class="btn btn-outline btn-sm" onclick="App.showLicenseModal()">إدخال مفتاح جديد / تجديد</button></div>
+            <div class="panel-body" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+              <div><strong>معرّف الجهاز:</strong> <code id="set-lic-device" style="direction:ltr;font-weight:800;font-size:13.5px">—</code></div>
+              <div><strong>الخطة:</strong> <span id="set-lic-plan" class="badge badge-primary">—</span></div>
+              <div><strong>الصلاحية:</strong> <span id="set-lic-exp">—</span></div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:14px">
+            <div class="panel-head"><span>إعدادات المتجر والفواتير</span></div>
+            <div class="panel-body">
+              <div class="form-grid cols-3">
+                <div class="form-group"><label>اسم المحل</label><input class="form-control" id="set-name"/></div>
+                <div class="form-group"><label>رقم الهاتف</label><input class="form-control" id="set-phone"/></div>
+                <div class="form-group"><label>العنوان</label><input class="form-control" id="set-addr"/></div>
+                <div class="form-group"><label>رمز العملة</label><input class="form-control" id="set-currency" value="د.ج"/></div>
+                <div class="form-group"><label>كود العملة (ISO)</label><input class="form-control" id="set-currency-code" value="DZD"/></div>
+                <div class="form-group"><label>تفعيل الضريبة</label><select class="form-control" id="set-tax-enabled"><option value="0">غير مفعّلة</option><option value="1">مفعّلة</option></select></div>
+                <div class="form-group"><label>نسبة الضريبة (%)</label><input class="form-control" type="number" step="0.1" id="set-tax-rate" value="19"/></div>
+                <div class="form-group"><label>بادئة رقم الفاتورة</label><input class="form-control" id="set-prefix" value="INV-"/></div>
+                <div class="form-group"><label>حجم ورق الطباعة الافتراضي</label><select class="form-control" id="set-paper"><option value="80mm">حراري 80mm</option><option value="58mm">حراري 58mm</option><option value="A4">ورق A4</option></select></div>
+                <div class="form-group"><label>أيام التنبيه قبل انتهاء الصلاحية</label><input class="form-control" type="number" id="set-expiry-days" value="30"/></div>
+                <div class="form-group full"><label>رسالة تذييل الفاتورة</label><input class="form-control" id="set-footer"/></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-tables">
+            <div class="panel-card">
+              <div class="panel-head"><span>👤 المستخدمون والصلاحيات</span><button class="btn btn-primary btn-sm" onclick="Settings.addUserPrompt()">+ مستخدم</button></div>
+              <div class="table-wrap" style="border:none"><table class="data-table"><thead><tr><th>اسم الدخول</th><th>الاسم</th><th>الصلاحية</th><th>الحالة</th></tr></thead><tbody id="users-tbody"></tbody></table></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head"><span>🛡️ سجل العمليات والتدقيق (Audit Log)</span></div>
+              <div class="table-wrap" style="border:none;max-height:240px;overflow-y:auto"><table class="data-table"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>القسم</th><th>التفاصيل</th></tr></thead><tbody id="audit-tbody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- شريط الملخص السفلي (مستوحى من الصورة المرجعية) -->
+    <div class="summary-strip">
+      <div class="sum-chip">الإجمالي <strong id="sum-total-badge">0</strong></div>
+      <div class="sum-chip">📄 فواتير الشراء <strong id="sum-purchases">0</strong></div>
+      <div class="sum-chip">📦 المنتجات <strong id="sum-products">0</strong></div>
+      <div class="sum-chip">👥 العملاء <strong id="sum-customers">0</strong></div>
+      <div class="sum-chip">🚚 الموردون <strong id="sum-suppliers">0</strong></div>
+      <div class="sum-chip">🧾 المبيعات <strong id="sum-sales">0</strong></div>
+      <div class="sum-chip">🛒 المواد المباعة <strong id="sum-sold-items">0</strong></div>
+      <div class="sum-chip">💸 المصروفات <strong id="sum-expenses">0</strong></div>
+      <div class="sum-chip gold">💰 صافي الربح / الصندوق <strong id="sum-balance">0.00 د.ج</strong></div>
+    </div>
+
+    <!-- شريط الحالة السفلي -->
+    <footer class="status-bar">
+      <div class="status-group">
+        <span><span class="status-dot"></span>المستخدم: <strong id="status-user">مدير النظام</strong></span>
+        <span>الشاشة: <strong id="status-view">لوحة التحكم الرئيسية</strong></span>
+      </div>
+      <div class="status-group">
+        <span>⭐ الإصدار التجاري الاحترافي</span>
+        <span>🗄️ قاعدة البيانات: <strong id="status-db-mode">محلي</strong></span>
+        <span id="status-clock">—</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- نافذة منبثقة عامة -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)App.closeModal()">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-head">
+        <span id="modal-title">—</span>
+        <button class="modal-close" onclick="App.closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- شاشة تفعيل الترخيص (مربوطة بمعرّف الجهاز) -->
+  <div class="login-overlay" id="license-overlay" style="z-index:2500">
+    <div class="login-card" style="max-width:460px">
+      <div style="font-size:40px">🔑</div>
+      <h1>تفعيل نظام Arabic POS Pro</h1>
+      <p id="lic-reason">البرنامج غير مفعّل بعد على هذا الجهاز. أرسل «معرّف الجهاز» أدناه للبائع لاستلام مفتاح التفعيل.</p>
+      <div class="form-group">
+        <label>معرّف الجهاز (Device ID)</label>
+        <div style="display:flex;gap:6px">
+          <input class="form-control" id="lic-device-id" readonly style="direction:ltr;text-align:center;font-weight:800;letter-spacing:1px;font-family:Consolas,monospace"/>
+          <button class="btn btn-outline" type="button" onclick="App.copyDeviceId()">📋 نسخ</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>مفتاح التفعيل (Activation Key)</label>
+        <input class="form-control" id="lic-key-input" placeholder="LIFE-00000000-XXXXXXXXXXXX" style="direction:ltr;text-align:center;font-weight:700;letter-spacing:1px;font-family:Consolas,monospace"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();App.submitLicenseKey();}"/>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-success btn-lg" style="flex:1" onclick="App.submitLicenseKey()">✓ تفعيل النسخة الآن</button>
+        <button class="btn btn-outline" id="lic-close-btn" style="display:none" onclick="document.getElementById('license-overlay').classList.remove('show')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة قفل / تسجيل الدخول -->
+  <div class="login-overlay" id="login-overlay">
+    <form class="login-card" id="login-form">
+      <div style="font-size:40px">🏪</div>
+      <h1>نظام إدارة المبيعات والمخازن</h1>
+      <p>سجّل الدخول للمتابعة (الافتراضي: admin / admin123)</p>
+      <div class="form-group"><label>اسم المستخدم</label><input class="form-control" id="login-user" value="admin" required/></div>
+      <div class="form-group"><label>كلمة المرور</label><input class="form-control" type="password" id="login-pass" required/></div>
+      <button class="btn btn-primary btn-lg" style="width:100%;margin-top:6px" type="submit">دخول</button>
+    </form>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <div id="print-area"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/print.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/pos.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/purchases.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

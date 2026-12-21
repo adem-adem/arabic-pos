@@ -1,0 +1,33 @@
+/* ===== أنماط الطباعة الاحترافية (A4 / 80mm / 58mm) ===== */
+#print-area { display: none; }
+
+@media print {
+  body * { visibility: hidden !important; }
+  #print-area, #print-area * { visibility: visible !important; }
+  #print-area {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    background: #fff !important;
+    color: #000 !important;
+    direction: rtl;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    padding: 12px;
+  }
+  .print-paper-58 { width: 58mm; margin: 0 auto; font-size: 10px; padding: 4px !important; }
+  .print-paper-80 { width: 80mm; margin: 0 auto; font-size: 11px; padding: 6px !important; }
+  .print-paper-A4 { width: 100%; max-width: 210mm; margin: 0 auto; font-size: 12px; }
+
+  .inv-header { text-align: center; border-bottom: 1.5px dashed #333; padding-bottom: 8px; margin-bottom: 8px; }
+  .inv-header h2 { font-size: 16px; margin-bottom: 2px; }
+  .inv-meta { font-size: 11px; margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .inv-table th, .inv-table td { border-bottom: 1px solid #cbd5e1; padding: 4px 3px; text-align: right; }
+  .inv-table th { background: #f1f5f9; }
+  .inv-totals { border-top: 1.5px dashed #333; padding-top: 6px; margin-top: 6px; }
+  .inv-totals div { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .inv-totals .grand { font-weight: 800; font-size: 14px; }
+  .inv-footer { text-align: center; margin-top: 12px; font-size: 10px; border-top: 1px solid #ccc; padding-top: 6px; }
+}

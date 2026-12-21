@@ -1,0 +1,59 @@
+{
+  "name": "arabic-pos-pro",
+  "productName": "نظام إدارة المبيعات والمخازن",
+  "version": "1.0.0",
+  "description": "تطبيق احترافي متكامل لإدارة المبيعات والمخازن ونقاط البيع (POS) باللغة العربية يعمل دون اتصال بالإنترنت",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:portable": "electron-builder --win portable"
+  },
+  "keywords": [
+    "pos",
+    "inventory",
+    "arabic",
+    "electron",
+    "sqlite",
+    "rtl"
+  ],
+  "author": "Arabic POS Pro",
+  "license": "MIT",
+  "dependencies": {
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.arabicpos.pro",
+    "productName": "ArabicPOSPro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "license.js",
+      "database/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

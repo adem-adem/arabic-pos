@@ -1,0 +1,58 @@
+:root {
+  --bg-app: #e8f1fb;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f4f8fd;
+  --bg-ribbon-start: #0f2957;
+  --bg-ribbon-mid: #1a4789;
+  --bg-ribbon-end: #2563b8;
+  --bg-statusbar: #dbe8f8;
+  --bg-summary: #f8fbff;
+  --text-main: #0f172a;
+  --text-muted: #52637a;
+  --text-on-dark: #ffffff;
+  --border-color: #cbd9ec;
+  --border-soft: #e2ebf6;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #dbeafe;
+  --accent-gold: #f59e0b;
+  --success: #059669;
+  --success-soft: #d1fae5;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+  --info: #0284c7;
+  --info-soft: #e0f2fe;
+  --shadow-sm: 0 2px 8px rgba(15, 41, 87, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 41, 87, 0.10);
+  --shadow-lg: 0 18px 40px rgba(15, 41, 87, 0.18);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-family: 'Segoe UI', 'Cairo', 'Tajawal', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+}
+
+body.dark-mode {
+  --bg-app: #0b1220;
+  --bg-surface: #111c30;
+  --bg-surface-2: #17253e;
+  --bg-ribbon-start: #071226;
+  --bg-ribbon-mid: #0d2144;
+  --bg-ribbon-end: #143264;
+  --bg-statusbar: #091325;
+  --bg-summary: #0f1b2f;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #263959;
+  --border-soft: #1d2e4a;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.18);
+  --success-soft: rgba(5, 150, 105, 0.2);
+  --danger-soft: rgba(220, 38, 38, 0.2);
+  --warning-soft: rgba(217, 119, 6, 0.2);
+  --info-soft: rgba(2, 132, 199, 0.2);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
